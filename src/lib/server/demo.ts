@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import type { Lang } from '../lang.ts';
 import { addDays, addMonths, dayIn, dayInMonth, monthOf, type Repeat } from '../dates.ts';
 import { sharesFor, type SplitMode } from '../split.ts';
 import type { Category } from '../categories.ts';
@@ -9,6 +10,38 @@ import type { Actor } from './session.ts';
 const LIFETIME_HOURS = 24;
 const VISITS_PER_HOUR = 20;
 const TIME_ZONE = 'Asia/Jakarta';
+
+/** The words of the demo in Indonesian. */
+export const indonesian: Record<string, string> = {
+	'Rumah Nangka': 'Kos Nangka',
+	'Rent': 'Bayar kos',
+	'Rice, 10 kg': 'Beras 10 kg',
+	'Electricity': 'Token listrik',
+	'Unclog the kitchen sink': 'Benerin wastafel mampet',
+	'Drinking water, 3 gallons': 'Galon, 3 buah',
+	'Birthday cake for Oka': 'Kue ulang tahun Oka',
+	'Rice and eggs': 'Beras dan telur',
+	'Take the bins out': 'Buang sampah',
+	'Noodles, everyone ordered something else': 'Mi ayam, pesanannya beda-beda',
+	'Light bulbs for the hallway': 'Lampu lorong',
+	'Clean the bathroom': 'Bersihin kamar mandi',
+	'Drinking water, 2 gallons': 'Galon, 2 buah',
+	'Return the ladder to the neighbours': 'Balikin tangga ke tetangga',
+	'Rice cooker, the old one sparks': 'Rice cooker, yang lama korslet',
+	'Refill the gas': 'Isi gas',
+	'Internet': 'Wifi',
+	'Fix the dripping tap': 'Benerin keran netes',
+	'Left from last month': 'Sisa bulan lalu',
+	'Salary': 'Gaji',
+	'Train pass': 'Kartu KRL',
+	'Running shoes': 'Sepatu lari',
+	'Present for Mum': 'Kado buat Ibu',
+	'Cinema': 'Nonton',
+	'Lunch at work': 'Makan siang di kantor',
+	'Guitar strings': 'Senar gitar',
+	'Dentist': 'Dokter gigi',
+	'Fuel': 'Bensin'
+};
 
 /** Everything here is invented: the house, the people, the prices and the plumbing. */
 export function buildDemo(now = new Date()) {
@@ -95,18 +128,19 @@ export function buildDemo(now = new Date()) {
 	return { houseId, name: 'Rumah Nangka', nextNo: lines.length + 1, members, lines, shares, pocket, you: ids.Wira };
 }
 
-export async function createDemo(db: Db, visitor: string, now = new Date()): Promise<Actor> {
+export async function createDemo(db: Db, visitor: string, lang: Lang = 'en', now = new Date()): Promise<Actor> {
 	const key = createHash('sha256').update(visitor).digest('hex');
-	const demo = buildDemo(now);
+	const demo = buildDemo(now), say = (text: unknown) => (lang === 'id' && indonesian[text as string]) || text;
+	for (const row of [...demo.lines, ...demo.pocket]) row.title = say(row.title);
 	await db.tx(async (sql) => {
 		await sql.query(`delete from demo_visit where at < now() - interval '1 hour'`);
 		const [count] = await sql.query<{ n: number }>('select count(*)::int as n from demo_visit where visitor = $1', [key]);
-		if (count!.n >= VISITS_PER_HOUR) throw new Problem('You have opened many demo houses in the last hour. Try again a little later.', undefined, 429);
+		if (count!.n >= VISITS_PER_HOUR) throw new Problem((no) => no.visits, undefined, 429);
 		await sql.query('insert into demo_visit (visitor) values ($1)', [key]);
 		// Nothing runs in the background here, so opening a new house also clears away the old ones.
 		await sql.query('delete from house where id in (select id from house where expires_at < now() limit 20)');
 
-		await sql.query(`insert into house (id, name, time_zone, next_no, expires_at) values ($1, $2, $3, $4, now() + make_interval(hours => $5))`, [demo.houseId, demo.name, TIME_ZONE, demo.nextNo, LIFETIME_HOURS]);
+		await sql.query(`insert into house (id, name, time_zone, next_no, expires_at) values ($1, $2, $3, $4, now() + make_interval(hours => $5))`, [demo.houseId, say(demo.name), TIME_ZONE, demo.nextNo, LIFETIME_HOURS]);
 		// "public." because PostgreSQL also has a built-in type called line.
 		const rows = (table: string, list: object[], columns: string) =>
 			sql.query(`insert into ${table} (house_id, ${columns}) select $1, ${columns} from jsonb_populate_recordset(null::public.${table}, $2::jsonb)`, [demo.houseId, JSON.stringify(list)]);
@@ -117,3 +151,13 @@ export async function createDemo(db: Db, visitor: string, now = new Date()): Pro
 	});
 	return { houseId: demo.houseId, memberId: demo.you };
 }
+
+/** Someone changed the language with a demo house open. The lines it came with change too. */
+export const translateDemo = (db: Db, houseId: string, lang: Lang) =>
+	db.tx(async (sql) => {
+		const pairs = JSON.stringify(Object.entries(indonesian).map(([en, id]) => (lang === 'id' ? { old: en, new: id } : { old: id, new: en })));
+		const from = 'from jsonb_to_recordset($2::jsonb) as x(old text, new text)';
+		await sql.query(`update house set name = x.new ${from} where id = $1 and name = x.old`, [houseId, pairs]);
+		await sql.query(`update line set title = x.new ${from} where house_id = $1 and title = x.old and kind = 'job'`, [houseId, pairs]);
+		await sql.query(`update pocket set title = x.new ${from} where house_id = $1 and title = x.old`, [houseId, pairs]);
+	});

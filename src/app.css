@@ -48,6 +48,10 @@ input[type='checkbox'], input[type='radio'] { width: 1.35rem; height: 1.35rem; m
 .bar nav a { display: flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
 .bar nav a:not([aria-current]) { font-weight: 400; }
 .bar nav a[aria-current] { text-decoration-thickness: 3px; }
+.bar nav { margin-left: auto; }
+.language button { min-width: 2.75rem; padding-inline: 0.8rem; border-color: #8d87bd; font-weight: 500; }
+.language button:hover { background: rgb(255 255 255 / 0.16); }
+.language .short { display: none; }
 .demo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.5rem; padding: 0.4rem var(--side) 0.6rem; border-top: 1px dashed #8d87bd; font-size: 0.9375rem; }
 .demo p { margin-right: auto; }
 .demo form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
@@ -232,9 +236,14 @@ fieldset > p { padding-top: 0.5rem; border-top: 2px solid var(--ink); text-align
 	.tabs .money { border-left-width: 0; }
 	.tabs:not(:has(.split[aria-current])) .money:not([aria-current]) { font-weight: 600; box-shadow: none; }
 	.heads .cell { padding-block: 1.1rem; }
+	.bar { column-gap: 0.75rem; }
+	.bar nav { gap: 1rem; }
+	.language button { padding-inline: 0.5rem; }
+	.language .long { display: none; }
+	.language .short { display: inline; }
 	/* In a house, the mark stands for the name so everything fits on two rows. */
 	.binding:has(.demo) .bar { flex-wrap: nowrap; }
-	.binding:has(.demo) .word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+	.bar .by, .binding:has(.demo) .word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 	.demo { gap: 0.25rem 1rem; }
 	.demo p { flex: 1; font-size: 0.875rem; line-height: 1.35; }
 	.demo .as { order: 1; width: 100%; }

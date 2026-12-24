@@ -21,6 +21,8 @@ Rangkap is a portfolio project by **Vivaldi Rasyid**. You can reach me on [Linke
 - **Your own money stays yours.** Pay and private spending are on your pink sheet only. Housemates never receive them, not even hidden in the page.
 - **A plan is not a debt.** Costs that haven't happened yet are set aside from your free money, but nobody owes anything until the line is ticked.
 
+It speaks Indonesian and English. The browser's language decides which one you see first, and a button at the top switches, demo house included. Both sets of texts are in `src/lib/words`, and the type check fails if one of them misses a sentence.
+
 The demo needs no account. Each visitor gets their own copy of an invented house with four invented people, and can look at it as any of them. It's deleted after 24 hours.
 
 ## Run it

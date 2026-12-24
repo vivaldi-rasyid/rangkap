@@ -34,6 +34,10 @@ Ink on paper. One ink, three papers, one red.
 
 Two voices, as on a real pad. What the printer put there is Archivo, a plain grotesque in the style of printed forms. What people wrote is Shantell Sans, a handwriting face made to stay readable at small sizes. Amounts are in Archivo with figures of equal width, because they have to line up and never be misread.
 
+## Words
+
+The Indonesian is written for people in a *kos*, not translated line by line: the house becomes the kos, payday becomes the day money comes in (pay, or an allowance from home), and amounts use dots and can be typed as "45rb". The button that changes the language names the other one in that language.
+
 ## Shape and space
 
 - Paper has square corners. Only the tick boxes and fields have a slight rounding, so they look like things you can use.

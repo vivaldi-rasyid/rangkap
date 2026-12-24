@@ -81,7 +81,10 @@ test('amounts as people type them', () => {
 	for (const text of ['286000', '286,000', '286.000', 'Rp 286.000', 'rp286,000', '286k', ' 286 K ']) assert.equal(parseAmount(text), 286_000, text);
 	assert.equal(parseAmount('1.250.000'), 1_250_000);
 	assert.equal(parseAmount('0'), 0);
-	for (const text of ['', '286.5', '28,60', '1,250.000', '-5', '1e6', 'abc', '2000000000000']) assert.equal(parseAmount(text), null, text);
+	for (const text of ['', '286.5', '28,60', '1,250.000', '-5', '1e6', '1,5jt', 'abc', '2000000000000']) assert.equal(parseAmount(text), null, text);
+	for (const text of ['286rb', '286 ribu', 'Rp 286 RB']) assert.equal(parseAmount(text), 286_000, text);
+	assert.equal(parseAmount('2jt'), 2_000_000);
 	assert.equal(digits(-1500), '\u22121,500');
 	assert.equal(rupiah(1500), 'Rp1,500');
+	assert.equal(rupiah(-1500, 'id'), '\u2212Rp1.500');
 });

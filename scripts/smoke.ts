@@ -25,6 +25,12 @@ assert.equal((await get('/house')).to, '/', 'without a house you go back to the 
 assert.equal((await get('/nothing')).status, 404);
 assert.equal((await post('/?/demo', {}, 'https://elsewhere.example')).status, 403, 'another site cannot send forms here');
 
+const indonesian = await (await fetch(base, { headers: { 'accept-language': 'id-ID,id;q=0.9,en;q=0.8' } })).text();
+assert.match(indonesian, /<html lang="id"/);
+assert.match(indonesian, /Tulis sekali/);
+assert.equal((await post('/language', { lang: 'id' }, 'https://elsewhere.example')).status, 403);
+assert.equal((await post('/language', { lang: 'xx', back: 'https://elsewhere.example/' })).to, '/', 'the language button only leads back to this site');
+
 const opened = await post('/?/demo', {});
 assert.equal(opened.status, 303);
 assert.equal(opened.to, '/house');

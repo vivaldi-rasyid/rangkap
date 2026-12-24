@@ -1,3 +1,5 @@
+import type { Lang } from './lang.ts';
+
 // Days are plain text, "2026-12-24". A due date is a day on the wall calendar, not a moment in time.
 
 export type Repeat = 'none' | 'weekly' | 'monthly';
@@ -49,19 +51,10 @@ export function nextPayday(today: string, dayOfMonth: number): string {
 }
 
 const format = (options: Intl.DateTimeFormatOptions) => {
-	const f = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...options });
-	return (day: string) => f.format(utc(day));
+	const f = { en: new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...options }), id: new Intl.DateTimeFormat('id-ID', { timeZone: 'UTC', ...options }) };
+	return (day: string, lang: Lang) => f[lang].format(utc(day));
 };
 export const shortDay = format({ day: 'numeric', month: 'short' });
-const weekday = format({ weekday: 'long' });
+export const weekday = format({ weekday: 'long' });
 const monthYear = format({ month: 'long', year: 'numeric' });
-export const monthName = (month: string) => monthYear(`${month}-01`);
-
-export function dueText(due: string, today: string): string {
-	const n = daysBetween(today, due);
-	if (n < -1) return `${shortDay(due)}, ${-n} days overdue`;
-	if (n === -1) return 'Yesterday, overdue';
-	if (n === 0) return 'Today';
-	if (n === 1) return 'Tomorrow';
-	return n < 7 ? weekday(due) : shortDay(due);
-}
+export const monthName = (month: string, lang: Lang) => monthYear(`${month}-01`, lang);

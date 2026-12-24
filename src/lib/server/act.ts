@@ -2,6 +2,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import { parseAmount } from '../money.ts';
 import type { Db } from './db.ts';
 import type { LineInput } from './lines.ts';
+import { words } from '../words/index.ts';
 import { Problem } from './problem.ts';
 import type { Actor } from './session.ts';
 
@@ -15,7 +16,7 @@ export const act = (work: (c: { db: Db; actor: Actor; token: string; form: Form 
 		await work({ db, actor, token, form: new Form(await request.formData()) });
 		return { ok: true };
 	} catch (e) {
-		if (e instanceof Problem) return fail(e.status, { message: e.message, field: e.field });
+		if (e instanceof Problem) return fail(e.status, { message: e.say(words[locals.lang].no), field: e.field });
 		throw e;
 	}
 };
@@ -32,7 +33,7 @@ export class Form {
 		const text = this.text(name).trim();
 		if (!text) return null;
 		const amount = parseAmount(text);
-		if (amount === null) throw new Problem('Write a whole amount, such as 286,000 or 286k.', name);
+		if (amount === null) throw new Problem((no) => no.amount, name);
 		return amount;
 	}
 	line(): LineInput {

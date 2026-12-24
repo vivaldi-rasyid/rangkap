@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { dayIn, dueText, isDay, nextDue, nextPayday } from '../src/lib/dates.ts';
+import { dayIn, isDay, nextDue, nextPayday } from '../src/lib/dates.ts';
+import { words } from '../src/lib/words/index.ts';
 
 test('monthly lines come back to the day they started on', () => {
 	assert.equal(nextDue('2027-01-31', 'monthly', 31), '2027-02-28');
@@ -25,7 +26,8 @@ test('a day is a day in the house, not in London', () => {
 });
 
 test('due dates in words', () => {
-	const say = (due: string) => dueText(due, '2026-12-24');
-	assert.deepEqual(['2026-12-20', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-27', '2027-01-05'].map(say),
+	const say = (lang: 'en' | 'id') => ['2026-12-20', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-27', '2027-01-05'].map((due) => words[lang].due(due, '2026-12-24'));
+	assert.deepEqual(say('id'), ['20 Des, telat 4 hari', 'Kemarin, telat', 'Hari ini', 'Besok', 'Minggu', '5 Jan']);
+	assert.deepEqual(say('en'),
 		['20 Dec, 4 days overdue', 'Yesterday, overdue', 'Today', 'Tomorrow', 'Sunday', '5 Jan']);
 });

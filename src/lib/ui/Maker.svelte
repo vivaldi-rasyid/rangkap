@@ -1,11 +1,16 @@
-<!-- Who made this, on every page. -->
+<script lang="ts">
+	// Who made this, on every page.
+	import { useWords } from './words.ts';
+	const t = useWords().maker;
+</script>
+
 <footer class="maker">
 	<p>
-		Rangkap is a portfolio project, designed and built by <strong>Vivaldi Rasyid</strong>.
+		{t.by} <strong>Vivaldi Rasyid</strong>.
 		<span class="links">
-			<a href="https://www.linkedin.com/in/mvivaldirasyid/">Contact me on LinkedIn</a>
-			<a href="https://github.com/vivaldi-rasyid/rangkap">See the code on GitHub</a>
+			<a href="https://www.linkedin.com/in/mvivaldirasyid/">{t.linkedin}</a>
+			<a href="https://github.com/vivaldi-rasyid/rangkap">{t.code}</a>
 		</span>
 	</p>
-	<p>The house, the people and the prices in it are made up. Rangkap only keeps notes. It never moves money.</p>
+	<p>{t.note}</p>
 </footer>

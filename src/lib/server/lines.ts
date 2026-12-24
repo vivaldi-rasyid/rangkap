@@ -34,8 +34,8 @@ async function find(sql: Sql, actor: Actor, id: string, version: number): Promis
 	const [line] = uuid.test(id) ? await sql.query<Stored>(
 		`select id, no, kind, title, category, due_on as due, repeats, repeat_day as "repeatDay", doer, split_mode as mode, estimate, amount,
 			done_on as "doneOn", version, changed_by as "changedBy" from line where house_id = $1 and id = $2`, [actor.houseId, id]) : [];
-	if (!line) throw new Problem('That line isn’t on the list any more.', undefined, 404);
-	if (line.version !== version) throw new Problem('Someone changed this line while you had it open. Close it and look again.', undefined, 409);
+	if (!line) throw new Problem((no) => no.lineGone, undefined, 404);
+	if (line.version !== version) throw new Problem((no) => no.lineChanged, undefined, 409);
 	return line;
 }
 
@@ -46,38 +46,38 @@ async function residents(sql: Sql, actor: Actor) {
 
 async function takeNumber(sql: Sql, actor: Actor): Promise<number> {
 	const [row] = await sql.query<{ no: number }>('update house set next_no = next_no + 1 where id = $1 and next_no <= $2 returning next_no - 1 as no', [actor.houseId, MAX_LINES]);
-	if (!row) throw new Problem('This pad is full. The demo stops at 1,000 lines.');
+	if (!row) throw new Problem((no) => no.full);
 	return row.no;
 }
 
 function check(input: LineInput, today: string, inside: string[], before: string[]) {
 	const title = input.title.trim().replace(/\s+/g, ' ');
-	if (!title) throw new Problem('Write what needs doing.', 'title');
-	if (title.length > 80) throw new Problem('Keep it under 80 characters.', 'title');
-	if (!isCategory(input.category)) throw new Problem('Pick a kind of cost from the list.', 'category');
-	if (input.due && !isDay(input.due)) throw new Problem('That date doesn’t exist.', 'due');
+	if (!title) throw new Problem((no) => no.title, 'title');
+	if (title.length > 80) throw new Problem((no) => no.longTitle, 'title');
+	if (!isCategory(input.category)) throw new Problem((no) => no.kind, 'category');
+	if (input.due && !isDay(input.due)) throw new Problem((no) => no.date, 'due');
 	const repeats = input.repeats as Repeat;
-	if (!['none', 'weekly', 'monthly'].includes(repeats)) throw new Problem('Pick how often it repeats.', 'repeats');
-	if (repeats !== 'none' && !input.due) throw new Problem('A line that repeats needs a first date.', 'due');
+	if (!['none', 'weekly', 'monthly'].includes(repeats)) throw new Problem((no) => no.repeats, 'repeats');
+	if (repeats !== 'none' && !input.due) throw new Problem((no) => no.firstDate, 'due');
 	// Someone who has moved out can stay on a line they were already on, but can't be added to one.
 	const allowed = new Set([...inside, ...before]);
-	if (input.doer && !allowed.has(input.doer)) throw new Problem('Pick someone who lives here.', 'doer');
+	if (input.doer && !allowed.has(input.doer)) throw new Problem((no) => no.doer, 'doer');
 	const mode = input.mode as SplitMode;
-	if (!['even', 'parts', 'exact'].includes(mode)) throw new Problem('Pick a way to split it.', 'mode');
-	if (input.cost !== null && !(Number.isSafeInteger(input.cost) && input.cost > 0 && input.cost <= MAX_AMOUNT)) throw new Problem('Write the cost as a whole amount, such as 286,000.', 'cost');
+	if (!['even', 'parts', 'exact'].includes(mode)) throw new Problem((no) => no.mode, 'mode');
+	if (input.cost !== null && !(Number.isSafeInteger(input.cost) && input.cost > 0 && input.cost <= MAX_AMOUNT)) throw new Problem((no) => no.cost, 'cost');
 
 	const ids = input.people.map((p) => p.id);
-	if (new Set(ids).size !== ids.length || ids.some((id) => !allowed.has(id)) || ids.length > MAX_PEOPLE) throw new Problem('Pick people who live here.', 'people');
-	if (!ids.length) throw new Problem('Pick at least one person to share it with.', 'people');
+	if (new Set(ids).size !== ids.length || ids.some((id) => !allowed.has(id)) || ids.length > MAX_PEOPLE) throw new Problem((no) => no.sharers, 'people');
+	if (!ids.length) throw new Problem((no) => no.nobody, 'people');
 	const most = mode === 'parts' ? MAX_WEIGHT : MAX_AMOUNT;
 	const people = input.people.map((p) => ({ id: p.id, value: mode === 'even' ? 1 : p.value }));
 	if (input.cost !== null && people.some((p) => !Number.isSafeInteger(p.value) || p.value < 1 || p.value > most)) {
-		throw new Problem(mode === 'parts' ? 'Parts are whole numbers from 1 to 99.' : 'Give everyone who shares it an amount, or untick them.', 'people');
+		throw new Problem((no) => (mode === 'parts' ? no.parts : no.exact), 'people');
 	}
 	if (input.done) {
-		if (!isDay(input.done.on)) throw new Problem('That date doesn’t exist.', 'doneOn');
-		if (input.done.on > today) throw new Problem('That day hasn’t come yet.', 'doneOn');
-		if (input.cost !== null && !(input.done.paidBy && allowed.has(input.done.paidBy))) throw new Problem('Pick who paid.', 'paidBy');
+		if (!isDay(input.done.on)) throw new Problem((no) => no.date, 'doneOn');
+		if (input.done.on > today) throw new Problem((no) => no.future, 'doneOn');
+		if (input.cost !== null && !(input.done.paidBy && allowed.has(input.done.paidBy))) throw new Problem((no) => no.paidBy, 'paidBy');
 	}
 	return { title, category: input.category as Category, due: input.due, repeats, doer: input.doer, cost: input.cost, mode: input.cost === null ? 'even' as const : mode, people };
 }
@@ -85,7 +85,7 @@ function check(input: LineInput, today: string, inside: string[], before: string
 /** Works out the shares and writes them. `cost` null keeps the people but gives everyone zero. */
 async function writeShares(sql: Sql, actor: Actor, line: { id: string; no: number }, mode: SplitMode, cost: number | null, people: { id: string; value: number }[]) {
 	const shares = sharesFor(mode, cost ?? 0, people, line.no);
-	if (cost !== null && !shares) throw new Problem('The amounts don’t add up to the total.', 'people');
+	if (cost !== null && !shares) throw new Problem((no) => no.sum, 'people');
 	await sql.query('delete from share where line_id = $1', [line.id]);
 	await sql.query(
 		`insert into share (line_id, house_id, member_id, value, amount)
@@ -98,8 +98,8 @@ export const saveLine = (db: Db, actor: Actor, id: string | null, version: numbe
 	inHouse(db, actor, async (sql) => {
 		const today = await houseDay(sql, actor.houseId, now);
 		const old = id === null ? null : await find(sql, actor, id, version);
-		if (old?.kind === 'payback') throw new Problem('A payback can only be undone.');
-		if (old?.doneOn && !input.done) throw new Problem('This line is already ticked.', undefined, 409);
+		if (old?.kind === 'payback') throw new Problem((no) => no.payback);
+		if (old?.doneOn && !input.done) throw new Problem((no) => no.alreadyTicked, undefined, 409);
 		const before = old ? (await sql.query<{ id: string }>('select member_id as id from share where line_id = $1 union select doer from line where id = $1 and doer is not null union select paid_by from line where id = $1 and paid_by is not null', [old.id])).map((r) => r.id) : [];
 		const c = check(input, today, await residents(sql, actor), before);
 		const anchor = c.repeats === 'none' ? null : old?.due === c.due && old?.repeatDay ? old.repeatDay : Number(c.due!.slice(8));
@@ -131,7 +131,7 @@ export const tick = (db: Db, actor: Actor, id: string, version: number, now = ne
 	inHouse(db, actor, async (sql) => {
 		const line = await find(sql, actor, id, version);
 		if (line.doneOn) return;
-		if (line.estimate !== null) throw new Problem('Say what it cost first.', 'cost');
+		if (line.estimate !== null) throw new Problem((no) => no.costFirst, 'cost');
 		const today = await houseDay(sql, actor.houseId, now);
 		await sql.query('update line set done_on = $2, done_by = $3, changed_by = $3, changed_at = now(), version = version + 1 where id = $1', [line.id, today, actor.memberId]);
 		const people = await sql.query<{ id: string; value: number }>('select member_id as id, value from share where line_id = $1', [line.id]);
@@ -184,16 +184,16 @@ export const removeLine = (db: Db, actor: Actor, id: string, version: number) =>
 
 async function mustBePartOf(sql: Sql, actor: Actor, id: string) {
 	const [part] = await sql.query('select 1 from line l join share s on s.line_id = l.id where l.id = $1 and $2 in (l.paid_by, s.member_id)', [id, actor.memberId]);
-	if (!part) throw new Problem('Only the two people involved can undo this payback.', undefined, 403);
+	if (!part) throw new Problem((no) => no.undoTwo, undefined, 403);
 }
 
 /** Records that one person paid another back. It has to match what is owed right now, so a double tap counts once. */
 export const payBack = (db: Db, actor: Actor, from: string, to: string, amount: number, now = new Date()) =>
 	inHouse(db, actor, async (sql) => {
-		if (actor.memberId !== from && actor.memberId !== to) throw new Problem('Only the two people involved can tick this.', undefined, 403);
+		if (actor.memberId !== from && actor.memberId !== to) throw new Problem((no) => no.tickTwo, undefined, 403);
 		const people = await balancesOf(sql, actor.houseId);
 		const owed = transfersOf(people).find((t) => t.from === from && t.to === to && t.amount === amount);
-		if (!owed) throw new Problem('What is owed has changed since you opened this page. Check the new amount.', undefined, 409);
+		if (!owed) throw new Problem((no) => no.owedChanged, undefined, 409);
 		const today = await houseDay(sql, actor.houseId, now);
 		const no = await takeNumber(sql, actor);
 		const name = (id: string) => people.find((p) => p.id === id)!.name;

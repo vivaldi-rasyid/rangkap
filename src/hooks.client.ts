@@ -1,7 +1,10 @@
+import { isLang } from '#lib/lang.ts';
+import { words } from '#lib/words/index.ts';
 import type { HandleClientError } from '@sveltejs/kit/hooks';
 
 export const handleError: HandleClientError = ({ kind, error }) => {
 	if (kind !== 'unknown') return;
 	console.error(error);
-	return { message: 'This page stopped working. Your saved lines are safe. Reload the page to go on.' };
+	const { lang } = document.documentElement;
+	return { message: words[isLang(lang) ? lang : 'en'].lost.page };
 };

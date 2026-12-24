@@ -25,7 +25,7 @@ export async function viewAs(db: Db, token: string, actor: Actor, memberId: stri
 	const rows = await db.query(
 		`update session set member_id = m.id from member m
 		where token_hash = $1 and m.house_id = $2 and m.id::text = $3 and m.left_on is null returning m.id`, [hash(token), actor.houseId, memberId]);
-	if (!rows.length) throw new Problem('That person doesn’t live here.', undefined, 404);
+	if (!rows.length) throw new Problem((no) => no.stranger, undefined, 404);
 }
 
 export const endSession = (db: Db, token: string) => db.query('delete from session where token_hash = $1', [hash(token)]);
