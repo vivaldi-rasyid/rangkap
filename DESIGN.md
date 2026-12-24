@@ -52,4 +52,4 @@ When a line is ticked, the writing goes through: first pink, then yellow. It sho
 
 ## Mark
 
-A draft: one tick, printed three times, each copy lighter than the last.
+One tick, printed three times, each copy lighter than the last.
