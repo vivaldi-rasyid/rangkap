@@ -5,12 +5,6 @@
 </script>
 
 <footer class="maker">
-	<p>
-		{t.by} <strong>Vivaldi Rasyid</strong>.
-		<span class="links">
-			<a href="https://www.linkedin.com/in/mvivaldirasyid/">{t.linkedin}</a>
-			<a href="https://github.com/vivaldi-rasyid/rangkap">{t.code}</a>
-		</span>
-	</p>
+	<p>{t.by} <a href="https://www.linkedin.com/in/mvivaldirasyid/">vivaldi-rasyid</a></p>
 	<p>{t.note}</p>
 </footer>

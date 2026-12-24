@@ -25,7 +25,7 @@
 <header class="binding">
 	<div class="bar">
 		<a class="name" href="/" aria-current="page"><Mark />Rangkap</a>
-		<nav aria-label={t.nav}><a href="https://www.linkedin.com/in/mvivaldirasyid/"><span class="by">{t.madeBy}&nbsp;</span>Vivaldi Rasyid</a></nav>
+		<nav aria-label={t.nav}><a href="https://www.linkedin.com/in/mvivaldirasyid/"><span class="by">{t.madeBy}&nbsp;</span>vivaldi-rasyid</a></nav>
 		<Language />
 	</div>
 </header>

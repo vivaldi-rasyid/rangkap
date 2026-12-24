@@ -25,7 +25,7 @@ export const id: Words = {
 	sheets: { todo: 'Tugas', money: 'Uang', split: 'Patungan' },
 	saving: 'Menyimpan', loading: 'Memuat', close: 'Tutup', kindOfCost: 'Jenis biaya',
 
-	maker: { by: 'Rangkap adalah proyek portofolio, dirancang dan dibuat oleh', linkedin: 'Hubungi aku di LinkedIn', code: 'Lihat kodenya di GitHub', note: 'Kos, orang, dan harga di dalamnya cuma rekaan. Rangkap hanya mencatat dan tidak pernah memindahkan uang.' },
+	maker: { by: 'Rangkap dibuat oleh', note: 'Proyek portofolio. Kos, orang, dan harga di dalamnya cuma rekaan. Rangkap hanya mencatat dan tidak pernah memindahkan uang.' },
 
 	front: {
 		title: 'Rangkap: tugas, uang, dan patungan kos dalam satu nota',

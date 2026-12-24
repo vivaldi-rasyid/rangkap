@@ -26,7 +26,7 @@ export const en = {
 	sheets: { todo: 'To do', money: 'Money', split: 'Split' },
 	saving: 'Saving', loading: 'Loading', close: 'Close', kindOfCost: 'Kind of cost',
 
-	maker: { by: 'Rangkap is a portfolio project, designed and built by', linkedin: 'Contact me on LinkedIn', code: 'See the code on GitHub', note: 'The house, the people and the prices in it are made up. Rangkap only keeps notes. It never moves money.' },
+	maker: { by: 'Rangkap is made by', note: 'A portfolio project. The house, the people and the prices in it are made up. Rangkap only keeps notes. It never moves money.' },
 
 	front: {
 		title: 'Rangkap: chores, money and shared bills on one pad',
