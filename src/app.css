@@ -194,7 +194,7 @@ fieldset > p { padding-top: 0.5rem; border-top: 2px solid var(--ink); text-align
 	.pad .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.pad:not([data-sheet='split']) .cell.split, .pad[data-sheet='split'] .cell.money { display: none; }
 	.pad .month nav.cell, .pad[data-sheet='split'] .month nav.cell { display: flex; }
-	.pad .month { grid-template-columns: minmax(0, 1fr) auto; }
+	.pad[data-sheet='split'] .private { display: none; } /* it would only be an empty strip */
 	.pad .month .cell.money { display: none; }
 	.pad:not([data-sheet='split']) .month nav.cell { background: var(--pink); }
 	.tabs { position: sticky; z-index: 1; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; width: 50%; margin-left: auto; padding-bottom: env(safe-area-inset-bottom); }

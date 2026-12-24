@@ -48,6 +48,8 @@ DATABASE_URL=postgres://rangkap:rangkap@127.0.0.1:5433/rangkap npm test
 
 In PowerShell, set the variable first with `$env:DATABASE_URL = 'postgres://rangkap:rangkap@127.0.0.1:5433/rangkap'`.
 
+With the production build running (see [Put it online](#put-it-online)), `npm run smoke -- http://localhost:3000` walks through the whole story over HTTP: it opens a demo house, writes a shared cost, checks the shares, and looks for private money where it shouldn't be. GitHub runs all of these on every push.
+
 ## How it's built
 
 SvelteKit, TypeScript and PostgreSQL. There is no component library and no ORM.

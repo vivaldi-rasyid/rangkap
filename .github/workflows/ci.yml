@@ -1,0 +1,36 @@
+name: checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: rangkap, POSTGRES_PASSWORD: rangkap, POSTGRES_DB: rangkap }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U rangkap" --health-interval 2s --health-retries 20
+    env:
+      SERVER_URL: postgres://rangkap:rangkap@127.0.0.1:5432/rangkap
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run check
+      - name: Tests on the built-in database
+        run: npm test
+      - name: Tests on a real PostgreSQL server
+        run: DATABASE_URL=$SERVER_URL npm test
+      - run: npm run build
+      - run: npm audit --omit=dev
+      - name: Walk through the production build
+        run: |
+          DATABASE_URL=$SERVER_URL ORIGIN=http://localhost:3000 node build &
+          for i in $(seq 30); do curl -sf http://localhost:3000 > /dev/null && break; sleep 1; done
+          npm run smoke -- http://localhost:3000
