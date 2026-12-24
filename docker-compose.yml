@@ -1,0 +1,7 @@
+# PostgreSQL for the race tests, and for running the production build at home.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: rangkap, POSTGRES_PASSWORD: rangkap, POSTGRES_DB: rangkap }
+    ports: ["127.0.0.1:5433:5432"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U rangkap"], interval: 2s, timeout: 3s, retries: 20 }
