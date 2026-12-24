@@ -6,6 +6,8 @@ It's a to-do list, a money tracker and a bill splitter in one, and all three rea
 
 Rangkap is a portfolio project by **Vivaldi Rasyid**. You can reach me on [LinkedIn](https://www.linkedin.com/in/mvivaldirasyid/).
 
+**Live demo:** https://rangkapporto.vercel.app (no account needed)
+
 ## What it does
 
 | Sheet | What you see |
